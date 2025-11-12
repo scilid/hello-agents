@@ -53,7 +53,11 @@ def get_weather(city: str) -> str:
 
 
 import os
+from dotenv import load_dotenv
 from tavily import TavilyClient
+
+# 加载 .env 文件（从项目根目录）
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), 'G:/Hello-Agents/hello-agents-env', '.env'))
 
 def get_attraction(city: str, weather: str) -> str:
     """
@@ -135,11 +139,23 @@ class OpenAICompatibleClient:
 import re
 
 # --- 1. 配置LLM客户端 ---
-# 请根据您使用的服务，将这里替换成对应的凭证和地址
-API_KEY = "YOUR_API_KEY"
-BASE_URL = "YOUR_BASE_URL"
-MODEL_ID = "YOUR_MODEL_ID"
-os.environ['TAVILY_API_KEY'] = "YOUR_TAVILY_API_KEY"
+# 从 ../.env 文件中读取配置（已在文件开头通过 load_dotenv 加载）
+API_KEY = os.getenv("OPENAI_API_KEY", "")
+BASE_URL = os.getenv("OPENAI_BASE_URL", "")
+MODEL_ID = os.getenv("OPENAI_MODEL", "")
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
+
+# 设置 TAVILY_API_KEY 到环境变量（供 get_attraction 函数使用）
+if TAVILY_API_KEY:
+    os.environ['TAVILY_API_KEY'] = TAVILY_API_KEY
+
+# 验证必要的配置是否存在
+if not API_KEY or API_KEY == "your_api_key_here":
+    raise ValueError("请在 .env 文件中配置 OPENAI_API_KEY")
+if not BASE_URL or BASE_URL == "your_base_url_here":
+    raise ValueError("请在 .env 文件中配置 OPENAI_BASE_URL")
+if not MODEL_ID or MODEL_ID == "your_model_id_here":
+    raise ValueError("请在 .env 文件中配置 OPENAI_MODEL")
 
 llm = OpenAICompatibleClient(
     model=MODEL_ID,
